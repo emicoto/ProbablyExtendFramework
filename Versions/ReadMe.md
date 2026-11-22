@@ -2,7 +2,7 @@
 
 版本管理：玩家存档与设置的一次性迁移。
 
-- **可以用**：Patches、TextureLoader、TextureManager、Baker、Register、Categories、Resolver、Cycle、UI、Options
+- **可以用**：PEFramework 层（`Host` / `Log` / `PackageFiles`）、Localization、Patches、TextureLoader、TextureManager、Baker、Register、Categories、Resolver、Cycle、UI、Options
 - **不能用**：排在它后面的节点
 
 | 文件 | 职责 |

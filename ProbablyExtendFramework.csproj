@@ -9,10 +9,17 @@
     <DebugType>none</DebugType>
     <Deterministic>true</Deterministic>
     <GenerateDocumentationFile>false</GenerateDocumentationFile>
-    <RefDir Condition="'$(RefDir)' == ''">../refs</RefDir>
+    <!-- Claude's Note: 引用路径以本 csproj 为基准，VSCode 后台分析不带 -p 参数也能找到游戏 DLL。
+         SharedRefs = ProbablyStolen\Refers（Lune 复制的游戏 Managed 共享副本）。
+         GameDir 放新版本游戏的 Assembly-CSharp / firstpass，覆盖 Managed 里的旧版；缺文件时自动退回 RefDir。
+         命令行仍可用 -p:RefDir=... -p:GameDir=... 覆盖。 -->
+    <SharedRefs Condition="'$(SharedRefs)' == ''">$(MSBuildThisFileDirectory)../../Refers</SharedRefs>
+    <RefDir Condition="'$(RefDir)' == ''">$(SharedRefs)/Managed</RefDir>
+    <GameDir Condition="'$(GameDir)' == ''">$(SharedRefs)/ManagedBeta</GameDir>
+    <GameDir Condition="!Exists('$(GameDir)/Assembly-CSharp.dll')">$(RefDir)</GameDir>
   </PropertyGroup>
   <ItemGroup>
-    <Reference Include="Assembly-CSharp"><HintPath>$(RefDir)/Assembly-CSharp.dll</HintPath><Private>false</Private></Reference>
+    <Reference Include="Assembly-CSharp"><HintPath>$(GameDir)/Assembly-CSharp.dll</HintPath><Private>false</Private></Reference>
     <Reference Include="UnityEngine.CoreModule"><HintPath>$(RefDir)/UnityEngine.CoreModule.dll</HintPath><Private>false</Private></Reference>
     <Reference Include="UnityEngine.ImageConversionModule"><HintPath>$(RefDir)/UnityEngine.ImageConversionModule.dll</HintPath><Private>false</Private></Reference>
     <Reference Include="Unity.Localization"><HintPath>$(RefDir)/Unity.Localization.dll</HintPath><Private>false</Private></Reference>
@@ -22,7 +29,7 @@
     <Reference Include="UnityEngine.InputLegacyModule"><HintPath>$(RefDir)/UnityEngine.InputLegacyModule.dll</HintPath><Private>false</Private></Reference>
     <Reference Include="UnityEngine.UIModule"><HintPath>$(RefDir)/UnityEngine.UIModule.dll</HintPath><Private>false</Private></Reference>
     <Reference Include="Newtonsoft.Json"><HintPath>$(RefDir)/Newtonsoft.Json.dll</HintPath><Private>false</Private></Reference>
-    <Reference Include="Assembly-CSharp-firstpass"><HintPath>$(RefDir)/Assembly-CSharp-firstpass.dll</HintPath><Private>false</Private></Reference>
+    <Reference Include="Assembly-CSharp-firstpass"><HintPath>$(GameDir)/Assembly-CSharp-firstpass.dll</HintPath><Private>false</Private></Reference>
     <Reference Include="Unity.TextMeshPro"><HintPath>$(RefDir)/Unity.TextMeshPro.dll</HintPath><Private>false</Private></Reference>
     <Reference Include="UnityEngine.IMGUIModule"><HintPath>$(RefDir)/UnityEngine.IMGUIModule.dll</HintPath><Private>false</Private></Reference>
     <Reference Include="Unity.2D.PixelPerfect"><HintPath>$(RefDir)/Unity.2D.PixelPerfect.dll</HintPath><Private>false</Private></Reference>

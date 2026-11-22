@@ -1,0 +1,26 @@
+// Claude's Note: Ctrl+Shift+B = 编译、装进游戏并重开（默认）。
+// 只想编译装进去、不动游戏：Ctrl+Shift+P → Tasks: Run Task → 「PEF: 编译并装进游戏」。
+// 游戏路径写在 tools\deployToGame.ps1 顶部的 GameDir。
+{
+  "version": "2.0.0",
+  "tasks": [
+    {
+      "label": "PEF: 编译、装进游戏并重开",
+      "type": "process",
+      "command": "powershell",
+      "args": ["-NoProfile", "-ExecutionPolicy", "Bypass", "-File", "${workspaceFolder}/../tools/deployToGame.ps1", "-Launch"],
+      "group": { "kind": "build", "isDefault": true },
+      "problemMatcher": "$msCompile",
+      "presentation": { "reveal": "always", "clear": true }
+    },
+    {
+      "label": "PEF: 编译并装进游戏",
+      "type": "process",
+      "command": "powershell",
+      "args": ["-NoProfile", "-ExecutionPolicy", "Bypass", "-File", "${workspaceFolder}/../tools/deployToGame.ps1"],
+      "group": "build",
+      "problemMatcher": "$msCompile",
+      "presentation": { "reveal": "always", "clear": true }
+    }
+  ]
+}

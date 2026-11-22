@@ -2,7 +2,7 @@
 
 对外接口。现行接口一件事一种写法；旧接口只做一行转发并标记过时。
 
-- **可以用**：Patches、TextureLoader、TextureManager、Baker、Register、Categories、Resolver、Cycle、UI、Options、Versions
+- **可以用**：PEFramework 层（`Host` / `Log` / `PackageFiles`）、Localization、Patches、TextureLoader、TextureManager、Baker、Register、Categories、Resolver、Cycle、UI、Options、Versions
 - **不能用**：排在它后面的节点
 
 | 文件 | 职责 |

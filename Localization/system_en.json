@@ -1,3 +1,6 @@
 {
-   
+   "boot": {
+      "ready": "Probably Extend Framework {0} ready: {1}",
+      "featuresOff": "Features off (a game hook did not install, see the surface report): {0}"
+   }
 }

@@ -4,8 +4,10 @@
 //         数组按下标（从 0 起）：{"intro": ["…", "…"]} → intro.0、intro.1。
 //         对象和数组都是“组”：取组（Group）得到它下面全部文本，按文件里的顺序。
 //   语言：按“语言回退链”逐个找，第一个有这个键的生效（见 BuildChain）。都没有返回键本身，并在日志里提示一次。
-//   读文件走游戏的 ModHelper.ReadModFileText（读任何 mod 的文件都不需要权限）。每个文件第一次用到时才读，读过就记住
-//     （没有这个文件也记住，不重复找）；切换语言不重读已经读过的文件，只换回退链。
+// Claude's Note: 什么时候读：在注册文件（PEF_package.json，旧名 TextureExtend.json）里用 "text": ["tips", "ui"] 登记了字段的 mod，
+//     ready 时把这些字段按当前语言的回退链全部读进内存（ModLocText[modId]）；没登记的，第一次用到时才读。
+//     读过就记住（没有这个文件也记住，不重复找）；切换语言时只补读新语言的文件，已经读过的不重读。
+//   读文件走游戏的 ModHelper.ReadModFileText（读已知文件名不需要权限）。
 //   只在主线程用。
 using System;
 using System.Collections.Generic;
@@ -35,8 +37,10 @@ namespace ProbablyExtendFramework
             internal readonly Dictionary<string, List<string>> groups = new Dictionary<string, List<string>>();
         }
 
-        private static readonly Dictionary<string, Table> files = new Dictionary<string, Table>();   // 模组\n文件 → 表（读不到 = 空表）
-        private static readonly Dictionary<Assembly, string> owners = new Dictionary<Assembly, string>(); // 程序集 → mod ID
+        // Claude's Note: ModLocText[modId][文件] → 表（读不到 = 空表）
+        private static readonly Dictionary<string, Dictionary<string, Table>> ModLocText = new Dictionary<string, Dictionary<string, Table>>();
+        private const string TextField = "text";   // 注册文件里登记文本字段的那一项
+        private static readonly Dictionary<Assembly, string> owners = new Dictionary<Assembly, string>();                                       // 程序集 → mod ID
         private static readonly HashSet<string> warned = new HashSet<string>();
         private static readonly Table none = new Table();
         private static readonly IReadOnlyList<string> noGroup = new string[0];
@@ -51,23 +55,49 @@ namespace ProbablyExtendFramework
 
         // ── 生命周期（由入口调） ──
 
-        /// <summary>ready：定下当前语言。要在 Host.LocaleReady 设为 true 之后调。</summary>
-        internal static void Ready() { Rebuild(); }
+        /// <summary>ready：定下当前语言，把各 mod 登记过的文本读进内存。要在 Host.LocaleReady 设为 true 之后调。</summary>
+        internal static void Ready()
+        {
+            Rebuild();
+            PreloadAll();
+        }
 
         /// <summary>玩家换了游戏语言（订阅由 Patches 做，转到这里）。</summary>
         internal static void LocaleChanged() { Rebuild(); }
 
-        /// <summary>某个 mod 的资源重载了（作者调试时）：它的文本下次用到时重读。</summary>
-        internal static void ModLoaded(LoadedMod mod) { if (mod?.Manifest != null) Forget(mod.Manifest.ID); }
+        /// <summary>某个 mod 的资源重载了（作者调试时）：丢掉它的文本与注册文件，按登记重读。</summary>
+        internal static void ModLoaded(LoadedMod mod)
+        {
+            if (mod?.Manifest == null) return;
+            ModLocText.Remove(mod.Manifest.ID);
+            PackageFiles.Forget(mod.Manifest.ID);
+            Preload(mod.Manifest.ID);
+        }
 
         internal static void Shutdown()
         {
-            files.Clear(); owners.Clear(); warned.Clear(); Changed = null;
+            ModLocText.Clear(); owners.Clear(); warned.Clear(); Changed = null;
             chain = new[] { Fallback }; locale = "";
         }
 
         /// <summary>清掉读过的全部文本（调试面板“重读文本”）。</summary>
-        internal static void Reload() { files.Clear(); warned.Clear(); }
+        internal static void Reload() { ModLocText.Clear(); warned.Clear(); PreloadAll(); }
+
+        // Claude's Note: 按登记全读——启用中的 mod 里在注册文件登记了文本字段的，按当前回退链全部读进 ModLocText
+        private static void PreloadAll()
+        {
+            try { foreach (LoadedMod m in ModLoader.Mods) if (m?.Manifest != null && m.IsEnabled) Preload(m.Manifest.ID); }
+            catch (Exception ex) { Log.Error("text preload", ex); }
+        }
+
+        private static void Preload(string modId)
+        {
+            foreach (string field in PackageFiles.List(modId, TextField))
+            {
+                if (!SafeField(field)) { Log.Error("text preload", modId + ": bad field name \"" + field + "\""); continue; }
+                foreach (string lang in chain) Load(modId, Root + FileName(field, lang));
+            }
+        }
 
         // ── 取文本 ──
         internal static string Get(string modId, string field, string keyPath, object[] args)
@@ -82,7 +112,7 @@ namespace ProbablyExtendFramework
             }
             if (args == null || args.Length == 0) return text;
             try { return string.Format(text, args); }
-            catch (FormatException ex) { Health.Report("text format", modId + " · " + keyPath + ": " + ex.Message); return text; }
+            catch (FormatException ex) { Log.Error("text format", modId + " · " + keyPath + ": " + ex.Message); return text; }
         }
 
         /// <summary>一个组下面的全部文本（按文件顺序）。键路径指向的是单条文本时，返回只有它一条的组；找不到返回空组。</summary>
@@ -107,7 +137,7 @@ namespace ProbablyExtendFramework
 
         private static void Missing(string modId, string field, string keyPath)
         {
-            if (warned.Add(modId + "|" + field + "|" + keyPath)) Host.Warn("text missing: " + (modId ?? "(unknown mod)") + " · " + Root + FileName(field, "<lang>") + " · " + keyPath);
+            if (warned.Add(modId + "|" + field + "|" + keyPath)) Log.Warn("text missing: " + (modId ?? "(unknown mod)") + " · " + Root + FileName(field, "<lang>") + " · " + keyPath);
         }
 
         // 按语言回退链排好的各个文件（读不到的是空表）
@@ -135,7 +165,7 @@ namespace ProbablyExtendFramework
                         && location.StartsWith(System.IO.Path.GetFullPath(m.FolderPath), StringComparison.OrdinalIgnoreCase)) id = m.Manifest.ID;
                 }
             }
-            catch (Exception ex) { Health.Report("text owner", ex); }
+            catch (Exception ex) { Log.Error("text owner", ex); }
             if (id == null && assembly == typeof(Localization).Assembly) id = Host.ModId;
             owners[assembly] = id;
             return id;
@@ -156,8 +186,9 @@ namespace ProbablyExtendFramework
 
         private static Table Load(string modId, string path)
         {
-            string id = modId + "\n" + path;
-            if (files.TryGetValue(id, out Table t)) return t;
+            // Claude's Note: 按 mod 分开存（ModLocText[modId][文件]）
+            if (!ModLocText.TryGetValue(modId, out Dictionary<string, Table> mine)) ModLocText[modId] = mine = new Dictionary<string, Table>();
+            if (mine.TryGetValue(path, out Table t)) return t;
             t = none;
             try
             {
@@ -168,8 +199,8 @@ namespace ProbablyExtendFramework
                     Collect(JObject.Parse(json), "", t);
                 }
             }
-            catch (Exception ex) { Health.Report("text file", modId + " · " + path + ": " + ex.GetType().Name + ": " + ex.Message); t = none; }
-            files[id] = t;
+            catch (Exception ex) { Log.Error("text file", modId + " · " + path + ": " + ex.GetType().Name + ": " + ex.Message); t = none; }
+            mine[path] = t;
             return t;
         }
 
@@ -203,14 +234,6 @@ namespace ProbablyExtendFramework
             for (int i = 0; i < arr.Count; i++) yield return new KeyValuePair<string, JToken>(i.ToString(), arr[i]);
         }
 
-        private static void Forget(string modId)
-        {
-            string head = modId + "\n";
-            var drop = new List<string>();
-            foreach (string id in files.Keys) if (id.StartsWith(head, StringComparison.Ordinal)) drop.Add(id);
-            foreach (string id in drop) files.Remove(id);
-        }
-
         // ── 语言 ──
         private static void Rebuild()
         {
@@ -224,13 +247,15 @@ namespace ProbablyExtendFramework
             if (code == locale && locale.Length > 0) return;
             locale = code;
             chain = BuildChain(code);
-            Host.Info("text language: " + (code.Length == 0 ? "(none)" : code) + " → " + string.Join(", ", chain));
+            Log.Info("text language: " + (code.Length == 0 ? "(none)" : code) + " → " + string.Join(", ", chain));
+            // Claude's Note: 换语言后补读
+            if (ModLocText.Count > 0) PreloadAll();   // 换了语言：登记过的字段补读新语言的文件（ready 之前还没读过，不在这里读）
             Action changed = Changed;
             if (changed == null) return;
             foreach (Delegate d in changed.GetInvocationList())
             {
                 try { ((Action)d)(); }
-                catch (Exception ex) { Health.Report("text language listener", ex); }
+                catch (Exception ex) { Log.Error("text language listener", ex); }
             }
         }
 
@@ -254,9 +279,10 @@ namespace ProbablyExtendFramework
         internal static string Report()
         {
             int loaded = 0, keys = 0;
-            foreach (Table t in files.Values) if (t != none) { loaded++; keys += t.leaves.Count; }
+            foreach (Dictionary<string, Table> mine in ModLocText.Values)
+                foreach (Table t in mine.Values) if (t != none) { loaded++; keys += t.leaves.Count; }
             return "texts: language " + (locale.Length == 0 ? "(none)" : locale) + " → " + string.Join(", ", chain)
-                + " · " + loaded + " file(s) read, " + keys + " key(s) · " + warned.Count + " missing";
+                + " · " + ModLocText.Count + " mod(s), " + loaded + " file(s) read, " + keys + " key(s) · " + warned.Count + " missing";
         }
     }
 }

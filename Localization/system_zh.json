@@ -1,3 +1,6 @@
 {
-   
+   "boot": {
+      "ready": "Probably Extend Framework {0} 启动完毕：{1}",
+      "featuresOff": "以下功能未开启（有游戏接口没装上，详见接触面自检）：{0}"
+   }
 }

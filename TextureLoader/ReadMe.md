@@ -1,15 +1,16 @@
 # TextureLoader
 
-图像资源的辨析、获取、注册、整合、管理。立绘与道具共用一种记录：（目标 ID，来源，差分名，标签）。
+资产的登记处。只做数据上的登记与分类，不缓存图片。游戏在标题界面阶段就能拿到全部资产的数据信息（探针已证实），所以这一层在标题界面就把全部 mod 的资产登记完。
 
-- **可以用**：Patches
+- **可以用**：PEFramework 层（`Host` / `Log` / `PackageFiles`）、Localization、Patches
 - **不能用**：排在它后面的节点
 
 | 文件 | 职责 |
 |---|---|
-| `Library.cs` | 素材集中库：全部图像记录，按目标 ID / 来源 / 差分查 |
-| `Resources.cs` | 图从哪读：游戏立绘表、启用中的 mod、外部文件、DLL 内嵌、本地图片 |
-| `Shelf.cs` | 没启用的包：只读它的图，降为候选资源 |
-| `Cache.cs` | 磁盘缓存与索引（丢了能重画，不影响存档） |
+| `Collector.cs` | 收集：把各 mod（含没启用的、DLL 内嵌的）里的资产数据登记下来 |
+| `ResourcesSpliter.cs` | 按来源 mod 做后处理、分门别类：哪些是立绘 / 道具 / 场景 / 文字，每个包里都有啥。分好后通知 Shelves |
+| `TextureShelves.cs` | 全部资产的大管家：记好、存好。谁要资产信息（有什么、在哪个位置），都问 Shelves |
 
-**旧代码来源**（`_archive/src-1.0.0rc12-pre-restructure-20261120`）：Core/PortraitLibrary.cs、Core/ItemArt.cs、Core/ImageKey.cs、Core/LocalImages.cs、Core/PatchPacks.cs、Core/ActiveIndex.cs、Compat/PackShelf.cs、Display/ExternalImages.cs、Display/SourceReader.cs、Display/Cache.cs
+**流程**：Collector 登记 → ResourcesSpliter 分类 → 通知 TextureShelves 上架 → Shelves 再通知要干活的系统。
+
+**旧代码来源**（`_archive/src-1.0.0rc12-pre-restructure-20261120`）：Core/PortraitLibrary.cs、Core/ItemArt.cs、Core/ImageKey.cs、Core/LocalImages.cs、Core/PatchPacks.cs、Core/ActiveIndex.cs、Compat/PackShelf.cs、Display/ExternalImages.cs、Display/SourceReader.cs（磁盘缓存 Display/Cache.cs 不再归这里）

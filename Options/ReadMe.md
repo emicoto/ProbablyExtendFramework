@@ -2,7 +2,7 @@
 
 可配置项：定义、读取、变更通知。
 
-- **可以用**：Patches、TextureLoader、TextureManager、Baker、Register、Categories、Resolver、Cycle、UI
+- **可以用**：PEFramework 层（`Host` / `Log` / `PackageFiles`）、Localization、Patches、TextureLoader、TextureManager、Baker、Register、Categories、Resolver、Cycle、UI
 - **不能用**：排在它后面的节点
 
 | 文件 | 职责 |

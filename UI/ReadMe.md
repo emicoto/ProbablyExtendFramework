@@ -2,7 +2,7 @@
 
 界面：工坊、右键选图、对话框位置。
 
-- **可以用**：Patches、TextureLoader、TextureManager、Baker、Register、Categories、Resolver、Cycle
+- **可以用**：PEFramework 层（`Host` / `Log` / `PackageFiles`）、Localization、Patches、TextureLoader、TextureManager、Baker、Register、Categories、Resolver、Cycle
 - **不能用**：排在它后面的节点
 
 | 文件 | 职责 |

@@ -1,0 +1,4 @@
+// Claude's Note: 打开 src 时 VSCode 会提示装这个（微软官方 C# 插件，跳转定义 / 查找引用都靠它）。
+{
+  "recommendations": ["ms-dotnettools.csharp"]
+}

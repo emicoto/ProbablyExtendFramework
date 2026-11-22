@@ -2,7 +2,7 @@
 
 对别的 mod 的兼容。只许用 ExportApi 来写，等于框架自带的第一批“外部 mod”。
 
-- **可以用**：Patches、TextureLoader、TextureManager、Baker、Register、Categories、Resolver、Cycle、UI、Options、Versions、ExportApi
+- **可以用**：PEFramework 层（`Host` / `Log` / `PackageFiles`）、Localization、Patches、TextureLoader、TextureManager、Baker、Register、Categories、Resolver、Cycle、UI、Options、Versions、ExportApi
 - **不能用**：排在它后面的节点
 
 | 文件 | 职责 |
