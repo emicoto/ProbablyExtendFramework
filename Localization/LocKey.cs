@@ -1,7 +1,7 @@
-// Claude's Note: 取文本的入口。谁调就读谁的文件夹：BroodMeme 调 LocKey.Get("tips", "feedHint.1") 读 BroodMeme 文件夹下
-//   content/text/tips_<语言>.json 里的 feedHint.1；框架自己调就读框架文件夹下的。按调用方的程序集认 mod
-//   （Assembly.GetCallingAssembly），所以这里的方法都标了不内联——内联了就认成调用方的调用方。
-//   帮别的 mod 取文本（工具库、前置库）时用 For(modId)，不靠自动认。
+// 取文本的入口。谁调就读谁的文件夹：BroodMeme 调 LocKey.Get("tips", "feedHint.1") 读 BroodMeme 文件夹下
+// content/text/tips_<语言>.json 里的 feedHint.1；框架自己调就读框架文件夹下的。按调用方的程序集认 mod
+//（Assembly.GetCallingAssembly），所以这里的方法都标了不内联——内联了就认成调用方的调用方。
+// 帮别的 mod 取文本（工具库、前置库）时用 For(modId)，不靠自动认。
 using System;
 using System.Collections.Generic;
 using System.Reflection;
