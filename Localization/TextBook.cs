@@ -1,7 +1,7 @@
-// Claude's Note: 指定 mod 的文本本（LocKey.For(modId)）：替别的 mod 取文本时用，不按调用方自动认。
+// 指定 mod 的文本本（LocKey.For(modId)）：替别的 mod 取文本时用，不按调用方自动认。
 using System.Collections.Generic;
 
-namespace ProbablyExtendFramework
+namespace PEFramework
 {
     public sealed class TextBook
     {

@@ -3,13 +3,13 @@
   <PropertyGroup>
     <TargetFramework>netstandard2.1</TargetFramework>
     <AssemblyName>ProbablyExtendFramework</AssemblyName>
-    <RootNamespace>ProbablyExtendFramework</RootNamespace>
+    <RootNamespace>PEFramework</RootNamespace>
     <LangVersion>9.0</LangVersion>
     <Nullable>disable</Nullable>
     <DebugType>none</DebugType>
     <Deterministic>true</Deterministic>
     <GenerateDocumentationFile>false</GenerateDocumentationFile>
-    <!-- Claude's Note: 引用路径以本 csproj 为基准，VSCode 后台分析不带 -p 参数也能找到游戏 DLL。
+    <!-- 引用路径以本 csproj 为基准，VSCode 后台分析不带 -p 参数也能找到游戏 DLL。
          SharedRefs = ProbablyStolen\Refers（Lune 复制的游戏 Managed 共享副本）。
          GameDir 放新版本游戏的 Assembly-CSharp / firstpass，覆盖 Managed 里的旧版；缺文件时自动退回 RefDir。
          命令行仍可用 -p:RefDir=... -p:GameDir=... 覆盖。 -->

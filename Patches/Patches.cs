@@ -1,4 +1,4 @@
-// Claude's Note: Patches › Patches —— 接触面的安装器。按 PatchTable 的两张表干活：
+// Patches › Patches —— 接触面的安装器。按 PatchTable 的两张表干活：
 //   接口表（补丁 / 事件 / 读数）逐行安装——哪一行装不上只影响它自己，其余照常，记一条日志；
 //   功能表在 ready 前结算一次——一个功能开着 = 它要的接口全装上了 + 它依赖的功能都开着。
 //   上层只问 Patches.On(Feature.X)：开着才往插槽里填处理函数。插槽空着，补丁体直接放行原版。
@@ -9,7 +9,7 @@ using System.Reflection;
 using System.Text;
 using HarmonyLib;
 
-namespace ProbablyExtendFramework
+namespace PEFramework
 {
     /// <summary>接口表的一行。只由 PatchTable 用 Patch / Event / Read 三个方法造。</summary>
     internal sealed class PortRow
@@ -83,22 +83,26 @@ namespace ProbablyExtendFramework
         {
             Index();
             var seen = new HashSet<string>();
+
             foreach (FeatureRow f in PatchTable.FeatureRows)
             {
                 f.on = true; f.why = "";
                 if (switchedOff.Contains(f.id)) { f.on = false; f.why = "switched off"; }
+
                 foreach (string p in f.ports)
                 {
                     if (!f.on) break;
                     if (!portsByName.TryGetValue(p, out PortRow row)) { f.on = false; f.why = "table error: no port " + p; }
                     else if (!row.ok) { f.on = false; f.why = "port failed: " + p; }
                 }
+
                 foreach (string r in f.requires)
                 {
                     if (!f.on) break;
                     if (!seen.Contains(r)) { f.on = false; f.why = "table error: " + r + " must be listed before " + f.id; }
                     else if (!featuresById[r].on) { f.on = false; f.why = "needs " + r; }
                 }
+
                 seen.Add(f.id);
                 if (f.why.StartsWith("table error")) Log.Error("feature table", f.id + ": " + f.why);
             }
@@ -111,13 +115,24 @@ namespace ProbablyExtendFramework
             foreach (PortRow p in PatchTable.PortRows)
             {
                 if (p.kind != PortRow.Kinds.Event || !p.ok) continue;
-                try { p.unsubscribe(); }
-                catch (Exception ex) { Log.Warn("event " + p.name + " not removed: " + ex.Message); }
+                try { 
+                    p.unsubscribe(); 
+                }
+                catch (Exception ex) { 
+                    Log.Warn("event " + p.name + " not removed: " + ex.Message); 
+                }
             }
-            try { harmony?.UnpatchAll(Host.HarmonyId); }
-            catch (Exception ex) { Log.Warn("unpatch failed: " + ex.Message); }
+            try { 
+                harmony?.UnpatchAll(Host.HarmonyId); 
+            }
+            catch (Exception ex) { 
+                Log.Warn("unpatch failed: " + ex.Message); 
+            }
+
             foreach (PortRow p in PatchTable.PortRows) if (p.kind != PortRow.Kinds.Read) { p.ok = false; p.status = "not installed"; }
+
             foreach (FeatureRow f in PatchTable.FeatureRows) { f.on = false; f.why = "not resolved"; }
+
             Hooks.Clear();
             Events.Clear();
             resolved = false;
@@ -149,15 +164,26 @@ namespace ProbablyExtendFramework
         internal static string Brief()
         {
             int ports = 0, portsOk = 0, features = 0, featuresOn = 0;
-            foreach (PortRow p in PatchTable.PortRows) { if (p.kind == PortRow.Kinds.Read) continue; ports++; if (p.ok) portsOk++; }
-            foreach (FeatureRow f in PatchTable.FeatureRows) { features++; if (f.on) featuresOn++; }
-            return portsOk + "/" + ports + " hooks, " + featuresOn + "/" + features + " features";
+
+            foreach (PortRow p in PatchTable.PortRows) { 
+
+                if (p.kind == PortRow.Kinds.Read) continue; 
+                ports++;
+                if (p.ok) portsOk++;
+            }
+            foreach (FeatureRow f in PatchTable.FeatureRows) { 
+                features++; 
+                if (f.on) featuresOn++; 
+            }
+
+            return $"{portsOk}/{ports} hooks, {featuresOn}/{features} features";
         }
 
         /// <summary>接触面自检：每个功能一行（关着的附原因），每个接口一行。出错与耗时的记录由 Dev/Helper.Summary 接在后面。</summary>
         internal static string Report()
         {
             var b = new StringBuilder("features:");
+
             foreach (FeatureRow f in PatchTable.FeatureRows)
                 b.Append("\n  ").Append(f.on ? "√ " : "× ").Append(f.id).Append(f.on ? "" : "  → " + f.why);
 
@@ -187,9 +213,11 @@ namespace ProbablyExtendFramework
         private static void Index()
         {
             if (portsByName.Count > 0) return;
+
             foreach (PortRow p in PatchTable.PortRows)
                 if (!portsByName.ContainsKey(p.name)) portsByName.Add(p.name, p);
                 else Log.Error("port table", "duplicate port " + p.name);
+
             foreach (FeatureRow f in PatchTable.FeatureRows)
                 if (!featuresById.ContainsKey(f.id)) featuresById.Add(f.id, f);
                 else Log.Error("feature table", "duplicate feature " + f.id);
@@ -198,6 +226,7 @@ namespace ProbablyExtendFramework
         private static void InstallRows(bool late)
         {
             if (harmony == null) harmony = new Harmony(Host.HarmonyId);
+            
             foreach (PortRow p in PatchTable.PortRows)
             {
                 if (p.kind == PortRow.Kinds.Read || p.late != late || p.ok) continue;

@@ -7,7 +7,7 @@ using System.Collections.Generic;
 using System.Reflection;
 using System.Runtime.CompilerServices;
 
-namespace ProbablyExtendFramework
+namespace PEFramework
 {
     public static class LocKey
     {

@@ -1,4 +1,4 @@
-// Claude's Note: Dev › Helper —— 运行中的出错记录与耗时记录（记账员）。各节点只管往 Log 里写，这里在顶层订阅、记账、出报告。
+// Dev › Helper —— 运行中的出错记录与耗时记录（记账员）。各节点只管往 Log 里写，这里在顶层订阅、记账、出报告。
 //   需求：后台循环、每帧组件、整店重算这些地方，一处出错不能连累别处（各自兜住），但错了必须看得见、说得清。
 //   做法：同一处、同一条错误信息只写一次日志，之后只累加次数；换了一种错会再写一次（两种错交替出现也各只写一次）。
 //   调试面板“接触面自检”末尾列出全部：哪一处、什么错、出了几次。各处不要自己数次数压日志。
@@ -6,7 +6,7 @@
 using System.Collections.Generic;
 using System.Text;
 
-namespace ProbablyExtendFramework
+namespace PEFramework
 {
     internal static class Helper
     {
@@ -37,16 +37,24 @@ namespace ProbablyExtendFramework
         private static bool RecordError(string where, string message)
         {
             string key = where + "\n" + message;
-            if (issues.TryGetValue(key, out Issue i)) { i.count++; return false; }
+            if (issues.TryGetValue(key, out Issue i)) { 
+                i.count++; return false; 
+            }
+
             kinds.TryGetValue(where, out int n);
+
             if (n >= KindsPerPlace)
             {
                 key = where + "\n";
-                if (issues.TryGetValue(key, out i)) { i.count++; return false; }
+                if (issues.TryGetValue(key, out i)) { 
+                    i.count++; return false; 
+                }
                 message = "(more kinds of error at this place; latest: " + message + ")";
             }
             else kinds[where] = n + 1;
+
             issues[key] = new Issue { where = where, message = message, count = 1 };
+
             return true;
         }
 

@@ -1,4 +1,4 @@
-// Claude's Note: 直接打开 src 文件夹时生效。src 里只有一个 csproj，C# 插件会自动加载它；
+// 直接打开 src 文件夹时生效。src 里只有一个 csproj，C# 插件会自动加载它；
 // 这里只把编译产物和游戏 DLL 副本从侧栏、搜索里藏起来。
 {
   "dotnet.automaticallyCreateSolutionInWorkspace": false,

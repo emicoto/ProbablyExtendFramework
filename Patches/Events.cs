@@ -1,4 +1,4 @@
-// Claude's Note: Patches › Events —— 游戏官方事件（ModHook 等）的转发与插槽。订阅登记在 PatchTable。
+// Patches › Events —— 游戏官方事件（ModHook 等）的转发与插槽。订阅登记在 PatchTable。
 //   · 框架对每个用到的游戏事件只订阅一次，转给一个插槽。插槽只有一个主人：
 //       ModAssetsLoaded、LocaleChanged → PEFramework（入口）；时间点类、CustomersGenerated → Cycle/Checkpoint。
 //     先后顺序由主人自己按表排，不靠“谁先订阅谁先跑”。
@@ -7,7 +7,7 @@
 //   · 转发方法是 internal：PatchTable 要用它们订阅。上层不要直接调它们。
 using System;
 
-namespace ProbablyExtendFramework
+namespace PEFramework
 {
     internal static class Events
     {

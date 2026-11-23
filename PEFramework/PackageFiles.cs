@@ -5,7 +5,7 @@ using System;
 using System.Collections.Generic;
 using Newtonsoft.Json.Linq;
 
-namespace ProbablyExtendFramework
+namespace PEFramework
 {
     internal static class PackageFiles
     {
@@ -26,6 +26,7 @@ namespace ProbablyExtendFramework
         {
             var list = new List<string>();
             JToken t = JGet(modId)?[field];
+
             if (t is JArray arr)
             { 
                 foreach (JToken x in arr) Add(list, x.Type == JTokenType.String ? (string)x : x.ToString()); 
@@ -59,7 +60,7 @@ namespace ProbablyExtendFramework
                     text = ModHelper.ReadModFileText(modId, name); 
                 }
                 catch (Exception ex) { 
-                    Log.Error("package file", modId + " · " + name + ": " + ex.Message);
+                    Log.Error("package file", $"{modId} · {name}: {ex.Message}");
                     continue; 
                 }
 
@@ -69,7 +70,7 @@ namespace ProbablyExtendFramework
                     e = new Entry { name = name, json = JObject.Parse(text) };
                 }
                 catch (Exception ex) {
-                    Log.Error("package file", modId + " · " + name + ": " + ex.GetType().Name + ": " + ex.Message);
+                    Log.Error("package file", $"{modId} · {name}: {ex.GetType().Name} : ${ex.Message}");
                 }
                 break;   // 找到第一个存在的文件就停（解析失败也不再退到旧名，免得用了过时的那份）
             }

@@ -1,4 +1,4 @@
-# Probably Extend Framework — src
+# Probably Extend Framework
 
 核心使命：
 
@@ -7,11 +7,11 @@
 当前优先支持：立绘扩展与道具扩展 （看旧版本 TextureExtend）
 等待完成：场景扩展与文本扩展
 
-## 结构（Lune 2026-11-20 定稿，11-22 修订）
+## 结构
 
 ```
 PEFramework.cs    { init, enable, ready, disable }  入口：只接生命周期
-PEFramework/      { Host, Log, PackageFiles }        和入口同一层：mod 身份、写日志、各 mod 的注册文件
+PEFramework/      { Host, Log, PackageFiles, Ulties }  和入口同一层：mod 身份、写日志、各 mod 的注册文件、常用内部小工具
 Localization/     { LocKey, TextBook, Localization } 和入口同一层：文本本地化
 Patches/          { PatchTable, Patches, Hooks, Events }  游戏接触面
 TextureLoader/    { Collector, ResourcesSpliter, TextureShelves }
@@ -82,7 +82,7 @@ Dev/              { Helper, Test, Tool }  排错工具（出错与耗时记录�
 - **对游戏的每一处接触都登记在 Patches**：上层先问 `Patches.On(Feature.X)`，开着才往插槽里填处理函数。
 - **日志只写进 `Log`**：出错 `Log.Error`、耗时 `Log.Took`。记账、统计、报告是 Dev/Helper 的事，各处不要自己数次数压日志。
 - **显示给玩家的文字都走 Localization**，不写死在代码里。
-- 命名空间统一为 `ProbablyExtendFramework`；文件夹 = 节点。
+- 命名空间统一为 `PEFramework`；文件夹 = 节点。
 - 命名：驼峰；文件名照结构图，类名在全局撞名时加后缀（如 `UI/Manager.cs` → `UiManager`，`Categories/Libs/Portrait.cs` → `PortraitLib`，`Resolver/Kinds/Portrait.cs` → `PortraitResolver`）。
 
 旧源码在 `_archive/src-1.0.0rc12-pre-restructure-20261120`，各节点 ReadMe.md 里列了对应的旧文件。

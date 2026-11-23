@@ -3,8 +3,11 @@
 //   同一处的同一种错要不要再写进日志，问记账员（Recorder 插槽）：记账员在，就由它判断“第一次见”才写，之后只累加次数；
 //   记账员不在（启动最早期、或者 Helper 没装上），每次都写。
 using System;
+using System.Collections.Generic;
+using PEFramework;
+using UnityEngine.Diagnostics;
 
-namespace ProbablyExtendFramework
+namespace PEFramework
 {
     internal static class Log
     {
@@ -27,14 +30,28 @@ namespace ProbablyExtendFramework
         internal static void Warn(string message) { log?.Warning(message); Written?.Invoke("! " + message); }
 
         /// <summary>记一次出错。where = 哪一处（固定的短名，如 "hook SpriteDict.GetSprite"）。</summary>
-        internal static void Error(string where, Exception ex) { Error(where, ex.GetType().Name + ": " + ex.Message); }
+        internal static void Error(string where, Exception ex, List<object> args = null) { 
+            Error( where, 
+            $"{ex.GetType().Name} : ${ex.Message}" 
+            + (args == null ? "" : $"ARGS:{PUtils.FormatArgs(args)}") 
+            + $"\nSTACK TRACE:\n ${ex.StackTrace}"
+            );
+        }
 
-        internal static void Error(string where, string message)
+        internal static void Error(string where, string message, List<object> args = null)
         {
             bool write = true;
-            try { if (ErrorRecorder != null) write = ErrorRecorder(where, message); }
+            try { 
+                if (ErrorRecorder != null) write = ErrorRecorder(where, message); 
+            }
             catch { /* 记账员自己出错时照常写日志 */ }
-            if (write) Warn(where + " failed: " + message);
+
+            if (write)
+            {   Warn(
+                $"{where} failed: {message}" 
+                + (args == null ? "" : $"\n{PUtils.FormatArgs(args)}")
+                );
+            }
         }
 
         /// <summary>现在的时钟（秒）。计时：var t = Log.Now; …; Log.Took("做什么", t);</summary>
@@ -44,11 +61,16 @@ namespace ProbablyExtendFramework
         internal static void Took(string what, float startedAt)
         {
             float ms = (UnityEngine.Time.realtimeSinceStartup - startedAt) * 1000f;
+
             if (ms < SlowMs) return;
+
             bool write = true;
-            try { if (SlowRecorder != null) write = SlowRecorder(what, ms); }
+
+            try { 
+                if (SlowRecorder != null) write = SlowRecorder(what, ms); 
+            }
             catch { }
-            if (write) Info("slow step: " + what + " took " + ms.ToString("0") + " ms");
+            if (write) Info($"slow step: {what} took {ms:0}ms");
         }
 
         internal static void Shutdown() { ErrorRecorder = null; SlowRecorder = null; Written = null; }

@@ -1,4 +1,4 @@
-// Claude's Note: Ctrl+Shift+B = 编译、装进游戏并重开（默认）。
+// Ctrl+Shift+B = 编译、装进游戏并重开（默认）。
 // 只想编译装进去、不动游戏：Ctrl+Shift+P → Tasks: Run Task → 「PEF: 编译并装进游戏」。
 // 游戏路径写在 tools\deployToGame.ps1 顶部的 GameDir。
 {

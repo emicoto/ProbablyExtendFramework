@@ -1,5 +1,5 @@
-// Claude's Note: Baker › PreCache —— 加载存档时预制需要的图。骨架，尚未搬入实现。
-namespace ProbablyExtendFramework
+// Baker › PreCache —— 加载存档时预制需要的图。骨架，尚未搬入实现。
+namespace PEFramework
 {
     internal static class PreCache
     {

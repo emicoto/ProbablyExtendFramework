@@ -1,4 +1,4 @@
-// Claude's Note: Patches › Hooks —— 全部 Harmony 补丁体与它们的插槽。登记（目标、哪个补丁体）在 PatchTable。
+// Patches › Hooks —— 全部 Harmony 补丁体与它们的插槽。登记（目标、哪个补丁体）在 PatchTable。
 //   · 补丁体只做一件事：把调用转给插槽（一个委托字段）。谁要用这个点，在自己的安装步骤里先问 Patches.On(功能)，开着才填插槽。
 //   · 插槽空着 = 没人用，补丁体直接放行。处理函数抛出的异常在这里兜住记进 Log，绝不进游戏流程。
 //   · 补丁体的参数名是 Harmony 按名字对原方法参数用的（key、prefix、cap、item、gameItem…），不能随手改。
@@ -7,7 +7,7 @@ using System;
 using System.Collections.Generic;
 using UnityEngine;
 
-namespace ProbablyExtendFramework
+namespace PEFramework
 {
     internal static class Hooks
     {
